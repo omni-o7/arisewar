@@ -70,9 +70,31 @@
     padding: 0 24px;
   }
 
+  /* ── NAV ── */
+  .top-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .top-nav a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .top-nav a:hover, .top-nav a.active {
+    color: var(--accent);
+  }
+
   /* ── HEADER ── */
   header {
-    padding: 80px 0 48px;
+    padding: 48px 0 48px;
     border-bottom: 1px solid var(--border);
     margin-bottom: 48px;
   }
@@ -404,6 +426,12 @@
 </head>
 <body>
 <div class="shell">
+
+  <nav class="top-nav">
+    <a href="/" class="active">War Archives</a>
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/member.html">Members</a>
+  </nav>
 
   <header>
     <div class="faction-label">Faction Intelligence</div>
