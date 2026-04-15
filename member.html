@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARISE — Member Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0c0f;
+    --bg-card: #111419;
+    --bg-card-hover: #181c23;
+    --border: #1e2430;
+    --border-active: #2a3344;
+    --text-primary: #c8cdd6;
+    --text-secondary: #6b7280;
+    --text-muted: #3d4451;
+    --accent: #c4a35a;
+    --accent-dim: rgba(196, 163, 90, 0.12);
+    --victory: #4ade80;
+    --defeat: #f87171;
+    --blue: #60a5fa;
+    --purple: #a78bfa;
+    --font-display: 'Chakra Petch', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    z-index: 100;
+  }
+
+  .shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .top-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .top-nav a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .top-nav a:hover, .top-nav a.active { color: var(--accent); }
+
+  header {
+    padding: 48px 0 36px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+  }
+
+  .faction-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeSlideUp 0.6s ease forwards;
+  }
+
+  .faction-label::before {
+    content: '//';
+    margin-right: 8px;
+    color: var(--text-muted);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 44px);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    line-height: 1.1;
+    opacity: 0;
+    animation: fadeSlideUp 0.6s ease 0.1s forwards;
+  }
+
+  h1 span {
+    display: block;
+    font-size: 0.45em;
+    letter-spacing: 6px;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-top: 6px;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h2::before {
+    content: '//';
+    margin-right: 8px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* STAT CARDS */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 2px;
+    margin-bottom: 36px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 20px;
+    opacity: 0;
+    animation: fadeSlideUp 0.5s ease forwards;
+  }
+
+  .stat-card .label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .stat-card .value {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .stat-card .sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  .stat-card .value.victory { color: var(--victory); }
+  .stat-card .value.defeat { color: var(--defeat); }
+  .stat-card .value.accent { color: var(--accent); }
+
+  /* RESPECT SPARKLINE */
+  .sparkline-section {
+    margin-bottom: 36px;
+  }
+
+  .sparkline-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .sparkline-svg {
+    width: 100%;
+    height: 160px;
+  }
+
+  .sparkline-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* CHART */
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 140px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .bar {
+    width: 100%;
+    max-width: 60px;
+    min-height: 4px;
+    border-radius: 2px 2px 0 0;
+    transition: opacity 0.2s;
+  }
+
+  .bar.accent-bar { background: var(--accent); }
+  .bar.victory-bar { background: var(--victory); }
+  .bar.defeat-bar { background: var(--defeat); }
+
+  .bar-group:hover .bar { opacity: 0.7; }
+
+  .bar-label {
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  .bar-tooltip {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-card);
+    border: 1px solid var(--border-active);
+    padding: 8px 12px;
+    font-size: 11px;
+    white-space: nowrap;
+    z-index: 10;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+  }
+
+  .bar-group:hover .bar-tooltip { display: block; }
+
+  /* WAR LOG TABLE */
+  .war-log-wrap {
+    overflow-x: auto;
+    margin-bottom: 36px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  thead th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: var(--bg-card-hover); }
+
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    border-radius: 2px;
+  }
+
+  .pill-victory { background: rgba(74, 222, 128, 0.1); color: var(--victory); }
+  .pill-defeat { background: rgba(248, 113, 113, 0.1); color: var(--defeat); }
+
+  /* OPPONENTS */
+  .opponent-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-bottom: 36px;
+  }
+
+  .opponent-tag {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .opponent-tag .count {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  /* MEMBER NAV */
+  .member-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 36px;
+  }
+
+  .member-nav a {
+    display: inline-block;
+    padding: 6px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 11px;
+    transition: all 0.2s;
+  }
+
+  .member-nav a:hover, .member-nav a.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  footer {
+    margin-top: 48px;
+    padding: 24px 0 48px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 640px) {
+    header { padding: 32px 0 24px; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .bar-label { display: none; }
+    table { font-size: 11px; }
+    thead th, tbody td { padding: 8px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <nav class="top-nav">
+    <a href="/">War Archives</a>
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/member.html" class="active">Member</a>
+  </nav>
+
+  <header>
+    <div class="faction-label">Member Intelligence</div>
+    <h1 id="member-title">Loading&hellip; <span>Performance Profile</span></h1>
+  </header>
+
+  <div id="member-content">
+    <div style="text-align:center;padding:80px 0;color:var(--text-muted);font-size:13px;">Loading member data&hellip;</div>
+  </div>
+
+  <footer>
+    Arise &mdash; Member Profile
+  </footer>
+
+</div>
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var memberName = params.get('name');
+
+  fetch('/dashboard-data.json')
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (!memberName) {
+        renderMemberIndex(data);
+      } else {
+        renderMemberProfile(data, memberName);
+      }
+    })
+    .catch(function() {
+      document.getElementById('member-content').innerHTML =
+        '<div style="text-align:center;padding:80px 0;color:var(--text-muted);">Could not load data.</div>';
+    });
+
+  function renderMemberIndex(data) {
+    var title = document.getElementById('member-title');
+    title.innerHTML = 'Roster <span>Select a Member</span>';
+    document.title = 'ARISE — Roster';
+
+    var names = Object.keys(data.members).sort(function(a, b) {
+      return b.toLowerCase() < a.toLowerCase() ? 1 : -1;
+    });
+
+    var totalWars = data.wars.length;
+    var html = '<div class="member-nav">';
+    names.forEach(function(name) {
+      var warCount = data.members[name].wars.length;
+      html += '<a href="member.html?name=' + encodeURIComponent(name) + '">' + esc(name) + ' <span style="color:var(--text-muted)">(' + warCount + ')</span></a>';
+    });
+    html += '</div>';
+
+    // Quick stats table
+    html += '<h2>Roster Overview</h2>';
+    html += '<div class="war-log-wrap"><table><thead><tr>';
+    html += '<th>Name</th><th>Wars</th><th>Participation</th><th>Total Hits</th><th>Total Respect</th><th>Avg Contrib</th><th>Net Score</th>';
+    html += '</tr></thead><tbody>';
+
+    var memberAggs = names.map(function(name) {
+      var wars = data.members[name].wars;
+      var agg = { name: name, warCount: wars.length, totalHits: 0, totalRespect: 0, totalContribution: 0, totalNetScore: 0 };
+      wars.forEach(function(w) {
+        agg.totalHits += w.totalHits || 0;
+        agg.totalRespect += w.respect || 0;
+        agg.totalContribution += w.contribution || 0;
+        agg.totalNetScore += w.netScore || 0;
+      });
+      agg.avgContribution = agg.warCount > 0 ? agg.totalContribution / agg.warCount : 0;
+      agg.participationRate = totalWars > 0 ? (agg.warCount / totalWars) * 100 : 0;
+      return agg;
+    }).sort(function(a, b) { return b.totalRespect - a.totalRespect; });
+
+    memberAggs.forEach(function(m) {
+      html += '<tr>';
+      html += '<td><a href="member.html?name=' + encodeURIComponent(m.name) + '">' + esc(m.name) + '</a></td>';
+      html += '<td>' + m.warCount + '</td>';
+      html += '<td>' + m.participationRate.toFixed(0) + '%</td>';
+      html += '<td>' + m.totalHits.toLocaleString() + '</td>';
+      html += '<td>' + m.totalRespect.toLocaleString(undefined,{maximumFractionDigits:0}) + '</td>';
+      html += '<td>' + m.avgContribution.toFixed(1) + '%</td>';
+      html += '<td>' + m.totalNetScore.toLocaleString(undefined,{maximumFractionDigits:0}) + '</td>';
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+
+    document.getElementById('member-content').innerHTML = html;
+  }
+
+  function renderMemberProfile(data, name) {
+    var member = data.members[name];
+    if (!member) {
+      document.getElementById('member-title').innerHTML = 'Not Found <span>Member does not exist</span>';
+      document.getElementById('member-content').innerHTML =
+        '<div style="text-align:center;padding:80px 0;color:var(--text-muted);">Member "' + esc(name) + '" not found in data.</div>';
+      return;
+    }
+
+    document.title = 'ARISE — ' + name;
+    document.getElementById('member-title').innerHTML = esc(name) + ' <span>Performance Profile</span>';
+
+    var wars = member.wars;
+    var totalWars = data.wars.length;
+
+    // Aggregates
+    var warCount = wars.length;
+    var totalHits = 0, totalWarHits = 0, totalAssists = 0, totalRespect = 0;
+    var totalRespectLost = 0, totalContribution = 0, totalNetScore = 0;
+    var totalScoreUp = 0, totalScoreDown = 0;
+    var winsParticipated = 0;
+
+    // Track opponents
+    var opponentCount = {};
+
+    wars.forEach(function(w) {
+      totalHits += w.totalHits || 0;
+      totalWarHits += w.warHits || 0;
+      totalAssists += w.assists || 0;
+      totalRespect += w.respect || 0;
+      totalRespectLost += w.respectLost || 0;
+      totalContribution += w.contribution || 0;
+      totalNetScore += w.netScore || 0;
+      totalScoreUp += w.scoreUp || 0;
+      totalScoreDown += w.scoreDown || 0;
+      if (w.outcome === 'Victory') winsParticipated++;
+
+      var opponent = (w.title || '').replace('Arise vs ', '');
+      if (opponent) {
+        opponentCount[opponent] = (opponentCount[opponent] || 0) + 1;
+      }
+    });
+
+    var avgContribution = warCount > 0 ? (totalContribution / warCount) : 0;
+    var avgRespectPerWar = warCount > 0 ? (totalRespect / warCount) : 0;
+    var participationRate = totalWars > 0 ? ((warCount / totalWars) * 100) : 0;
+    var avgHitsPerWar = warCount > 0 ? (totalHits / warCount) : 0;
+
+    var html = '';
+
+    // Stat cards
+    html += '<div class="stat-grid">';
+    html += sc('Wars Played', warCount + ' / ' + totalWars, participationRate.toFixed(0) + '% participation', 0.2);
+    html += sc('Win Rate', winsParticipated + 'W / ' + (warCount - winsParticipated) + 'L', '', 0.25, winsParticipated > warCount - winsParticipated ? 'victory' : 'defeat');
+    html += sc('Total Hits', totalHits.toLocaleString(), totalWarHits.toLocaleString() + ' war hits / ' + totalAssists + ' assists', 0.3);
+    html += sc('Avg Hits/War', avgHitsPerWar.toFixed(0), '', 0.35);
+    html += sc('Total Respect', totalRespect.toLocaleString(undefined,{maximumFractionDigits:0}), 'Lost: ' + totalRespectLost.toLocaleString(undefined,{maximumFractionDigits:0}), 0.4, 'accent');
+    html += sc('Avg Respect/War', avgRespectPerWar.toFixed(1), '', 0.45);
+    html += sc('Avg Contribution', avgContribution.toFixed(1) + '%', '', 0.5);
+    html += sc('Net Score', totalNetScore.toLocaleString(undefined,{maximumFractionDigits:0}), 'Up: ' + totalScoreUp.toLocaleString(undefined,{maximumFractionDigits:0}) + ' / Down: ' + totalScoreDown.toLocaleString(undefined,{maximumFractionDigits:0}), 0.55, totalNetScore >= 0 ? 'victory' : 'defeat');
+    html += '</div>';
+
+    // Respect over time sparkline
+    html += '<h2>Respect Over Time</h2>';
+    html += '<div class="sparkline-section"><div class="sparkline-wrap">';
+    html += buildSparkline(wars);
+    html += '</div></div>';
+
+    // Contribution chart
+    html += '<h2>Contribution Per War</h2>';
+    html += '<div style="margin-bottom:36px">';
+    html += '<div class="bar-chart">';
+    var maxContrib = Math.max.apply(null, wars.map(function(w) { return w.contribution || 1; }));
+    wars.forEach(function(w) {
+      var h = Math.max(6, ((w.contribution || 0) / maxContrib) * 120);
+      var cls = w.outcome === 'Victory' ? 'victory-bar' : 'defeat-bar';
+      var opponent = (w.title || '').replace('Arise vs ', '');
+      html += '<div class="bar-group">';
+      html += '<div class="bar-tooltip">' + esc(opponent) + '<br>' + (w.contribution || 0).toFixed(1) + '% contrib &mdash; ' + (w.respect || 0).toLocaleString(undefined,{maximumFractionDigits:0}) + ' respect</div>';
+      html += '<div class="bar ' + cls + '" style="height:' + h + 'px"></div>';
+      html += '<div class="bar-label">' + w.date.slice(5) + '</div>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+
+    // Opponents
+    var opponents = Object.keys(opponentCount).sort(function(a, b) {
+      return opponentCount[b] - opponentCount[a];
+    });
+    if (opponents.length > 0) {
+      html += '<h2>Opponents Faced</h2>';
+      html += '<div class="opponent-list">';
+      opponents.forEach(function(opp) {
+        html += '<div class="opponent-tag"><span class="count">' + opponentCount[opp] + 'x</span> ' + esc(opp) + '</div>';
+      });
+      html += '</div>';
+    }
+
+    // War-by-war log
+    html += '<h2>War Log</h2>';
+    html += '<div class="war-log-wrap"><table><thead><tr>';
+    html += '<th>Date</th><th>Opponent</th><th>Result</th><th>Hits</th><th>Assists</th><th>Respect</th><th>Resp Lost</th><th>Contrib</th><th>Net Score</th>';
+    html += '</tr></thead><tbody>';
+    wars.slice().reverse().forEach(function(w) {
+      var opponent = (w.title || '').replace('Arise vs ', '');
+      var pillCls = w.outcome === 'Victory' ? 'pill-victory' : 'pill-defeat';
+      html += '<tr>';
+      html += '<td>' + w.date + '</td>';
+      html += '<td>' + esc(opponent) + '</td>';
+      html += '<td><span class="pill ' + pillCls + '">' + w.outcome + '</span></td>';
+      html += '<td>' + (w.totalHits || 0) + '</td>';
+      html += '<td>' + (w.assists || 0) + '</td>';
+      html += '<td>' + (w.respect || 0).toLocaleString(undefined,{maximumFractionDigits:1}) + '</td>';
+      html += '<td>' + (w.respectLost || 0).toLocaleString(undefined,{maximumFractionDigits:1}) + '</td>';
+      html += '<td>' + (w.contribution || 0).toFixed(1) + '%</td>';
+      html += '<td>' + (w.netScore || 0).toLocaleString(undefined,{maximumFractionDigits:0}) + '</td>';
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+
+    // Other members nav
+    html += '<h2>Other Members</h2>';
+    html += '<div class="member-nav">';
+    Object.keys(data.members).sort().forEach(function(n) {
+      var cls = n === name ? ' class="active"' : '';
+      html += '<a href="member.html?name=' + encodeURIComponent(n) + '"' + cls + '>' + esc(n) + '</a>';
+    });
+    html += '</div>';
+
+    document.getElementById('member-content').innerHTML = html;
+  }
+
+  function buildSparkline(wars) {
+    if (wars.length < 2) {
+      return '<div style="text-align:center;padding:40px 0;color:var(--text-muted);font-size:12px;">Not enough data for chart</div>';
+    }
+
+    var values = wars.map(function(w) { return w.respect || 0; });
+    var cumulValues = [];
+    var sum = 0;
+    values.forEach(function(v) { sum += v; cumulValues.push(sum); });
+
+    var maxVal = Math.max.apply(null, cumulValues);
+    var minVal = Math.min.apply(null, cumulValues);
+    var range = maxVal - minVal || 1;
+
+    var w = 100;
+    var h = 100;
+    var padding = 5;
+    var points = cumulValues.map(function(v, i) {
+      var x = padding + (i / (cumulValues.length - 1)) * (w - padding * 2);
+      var y = h - padding - ((v - minVal) / range) * (h - padding * 2);
+      return x + ',' + y;
+    });
+
+    var polyline = points.join(' ');
+    var areaPoints = padding + ',' + (h - padding) + ' ' + polyline + ' ' + (padding + ((cumulValues.length - 1) / (cumulValues.length - 1)) * (w - padding * 2)) + ',' + (h - padding);
+
+    var svg = '<svg class="sparkline-svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">';
+    svg += '<defs><linearGradient id="grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(196,163,90,0.3)"/><stop offset="100%" stop-color="rgba(196,163,90,0)"/></linearGradient></defs>';
+    svg += '<polygon points="' + areaPoints + '" fill="url(#grad)" />';
+    svg += '<polyline points="' + polyline + '" fill="none" stroke="#c4a35a" stroke-width="0.5" />';
+
+    // Dots
+    cumulValues.forEach(function(v, i) {
+      var x = padding + (i / (cumulValues.length - 1)) * (w - padding * 2);
+      var y = h - padding - ((v - minVal) / range) * (h - padding * 2);
+      var col = wars[i].outcome === 'Victory' ? '#4ade80' : '#f87171';
+      svg += '<circle cx="' + x + '" cy="' + y + '" r="1.2" fill="' + col + '" />';
+    });
+
+    svg += '</svg>';
+
+    // Labels
+    svg += '<div class="sparkline-labels">';
+    svg += '<span>' + wars[0].date + '</span>';
+    svg += '<span style="color:var(--accent)">Cumulative: ' + sum.toLocaleString(undefined,{maximumFractionDigits:0}) + ' respect</span>';
+    svg += '<span>' + wars[wars.length - 1].date + '</span>';
+    svg += '</div>';
+
+    return svg;
+  }
+
+  function sc(label, value, sub, delay, cls) {
+    return '<div class="stat-card" style="animation-delay:' + delay + 's">' +
+      '<div class="label">' + label + '</div>' +
+      '<div class="value' + (cls ? ' ' + cls : '') + '">' + value + '</div>' +
+      (sub ? '<div class="sub">' + sub + '</div>' : '') +
+      '</div>';
+  }
+
+  function esc(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str || ''));
+    return div.innerHTML;
+  }
+})();
+</script>
+</body>
+</html>
