@@ -1,0 +1,92 @@
+[
+  {
+    "file": "2026-01-28.html",
+    "date": "2026-01-28",
+    "title": "Arise vs Heliopolis",
+    "warId": 35917,
+    "outcome": "Victory",
+    "totalHits": 929,
+    "respect": 3527.22,
+    "earnings": "1.09 B"
+  },
+  {
+    "file": "2026-02-09.html",
+    "date": "2026-02-09",
+    "title": "Arise vs Chatty Chatty Bang Bang",
+    "warId": 36647,
+    "outcome": "Defeat",
+    "totalHits": 330,
+    "respect": 2117.41,
+    "earnings": "383.14 M"
+  },
+  {
+    "file": "2026-02-22.html",
+    "date": "2026-02-22",
+    "title": "Arise vs The Shadow Division",
+    "warId": 37232,
+    "outcome": "Defeat",
+    "totalHits": 490,
+    "respect": 2320.35,
+    "earnings": "383.14 M"
+  },
+  {
+    "file": "2026-03-02.html",
+    "date": "2026-03-02",
+    "title": "Arise vs Diamond Syndicate",
+    "warId": 37815,
+    "outcome": "Defeat",
+    "totalHits": 485,
+    "respect": 2394.95,
+    "earnings": "439.98 M"
+  },
+  {
+    "file": "2026-03-09.html",
+    "date": "2026-03-09",
+    "title": "Arise vs Anarchist Legion",
+    "warId": 38097,
+    "outcome": "Victory",
+    "totalHits": 542,
+    "respect": 3384.81,
+    "earnings": "928.21 M"
+  },
+  {
+    "file": "2026-03-15.html",
+    "date": "2026-03-15",
+    "title": "Arise vs Backstreet Bozos",
+    "warId": 38471,
+    "outcome": "Defeat",
+    "totalHits": 388,
+    "respect": 1930.9,
+    "earnings": "383.14 M"
+  },
+  {
+    "file": "2026-03-28.html",
+    "date": "2026-03-28",
+    "title": "Arise vs LuMiNoSiTy",
+    "warId": 39074,
+    "outcome": "Defeat",
+    "totalHits": 311,
+    "respect": 1697.24,
+    "earnings": "439.98 M"
+  },
+  {
+    "file": "2026-04-05.html",
+    "date": "2026-04-05",
+    "title": "Arise vs Sangre Nueva",
+    "warId": 39561,
+    "outcome": "Victory",
+    "totalHits": 945,
+    "respect": 4216.86,
+    "earnings": "766.2 M"
+  },
+  {
+    "file": "2026-04-15.html",
+    "date": "2026-04-15",
+    "title": "Arise vs X FORBIDDEN SHADOWS X",
+    "warId": 40013,
+    "outcome": "Victory",
+    "totalHits": 1165,
+    "respect": 5433.54,
+    "earnings": "766.2 M"
+  }
+]

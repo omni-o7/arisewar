@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARISE — War Archives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0c0f;
+    --bg-card: #111419;
+    --bg-card-hover: #181c23;
+    --border: #1e2430;
+    --border-active: #2a3344;
+    --text-primary: #c8cdd6;
+    --text-secondary: #6b7280;
+    --text-muted: #3d4451;
+    --accent: #c4a35a;
+    --accent-dim: rgba(196, 163, 90, 0.12);
+    --accent-glow: rgba(196, 163, 90, 0.06);
+    --victory: #4ade80;
+    --defeat: #f87171;
+    --font-display: 'Chakra Petch', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Top accent line */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    z-index: 100;
+  }
+
+  .shell {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 80px 0 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .faction-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeSlideUp 0.6s ease forwards;
+  }
+
+  .faction-label::before {
+    content: '//';
+    margin-right: 8px;
+    color: var(--text-muted);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(36px, 6vw, 56px);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    line-height: 1.1;
+    opacity: 0;
+    animation: fadeSlideUp 0.6s ease 0.1s forwards;
+  }
+
+  h1 span {
+    display: block;
+    font-size: 0.45em;
+    letter-spacing: 6px;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-top: 8px;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    opacity: 0;
+    animation: fadeSlideUp 0.6s ease 0.2s forwards;
+  }
+
+  .header-meta .dot {
+    color: var(--accent);
+    margin-right: 8px;
+  }
+
+  /* ── HOW TO ADD ── */
+  .instructions-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeSlideUp 0.6s ease 0.25s forwards;
+  }
+
+  .instructions-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .instructions-toggle .arrow {
+    transition: transform 0.2s ease;
+    font-size: 10px;
+  }
+
+  .instructions-toggle.open .arrow {
+    transform: rotate(90deg);
+  }
+
+  .instructions-panel {
+    display: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-bottom: 32px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .instructions-panel.visible {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .instructions-panel h3 {
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  .instructions-panel ol {
+    padding-left: 20px;
+  }
+
+  .instructions-panel li {
+    margin-bottom: 8px;
+  }
+
+  .instructions-panel code {
+    background: rgba(196, 163, 90, 0.08);
+    color: var(--accent);
+    padding: 2px 6px;
+    font-size: 12px;
+  }
+
+  /* ── REPORT LIST ── */
+  .report-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .report-card {
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    align-items: center;
+    gap: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.25s ease;
+    opacity: 0;
+    animation: fadeSlideUp 0.5s ease forwards;
+  }
+
+  .report-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-active);
+    transform: translateX(4px);
+  }
+
+  .report-card:hover .report-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .report-card:hover .report-date {
+    color: var(--accent);
+  }
+
+  .report-date {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-secondary);
+    transition: color 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .report-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .report-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .report-stats {
+    display: flex;
+    gap: 20px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .report-stats .stat-label {
+    color: var(--text-muted);
+    margin-right: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 10px;
+  }
+
+  .outcome-victory {
+    color: var(--victory);
+    font-weight: 500;
+  }
+
+  .outcome-defeat {
+    color: var(--defeat);
+    font-weight: 500;
+  }
+
+  .report-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .report-earnings {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .report-arrow {
+    color: var(--text-muted);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: all 0.25s ease;
+    font-size: 14px;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 80px 24px;
+    border: 1px dashed var(--border);
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .empty-state .icon {
+    font-size: 32px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+
+  /* ── LOADING ── */
+  .skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .skeleton-card {
+    height: 72px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skeleton-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 64px;
+    padding: 24px 0 48px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes shimmer {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    header { padding: 48px 0 32px; }
+
+    .report-card {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 16px;
+    }
+
+    .report-right {
+      justify-content: flex-start;
+    }
+
+    .report-stats {
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .header-meta {
+      flex-direction: column;
+      gap: 8px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header>
+    <div class="faction-label">Faction Intelligence</div>
+    <h1>War Archives <span>Operational Record</span></h1>
+    <div class="header-meta">
+      <div><span class="dot">&#9632;</span> <span id="report-count">—</span> Reports on File</div>
+      <div><span class="dot">&#9632;</span> Torn Faction: Arise</div>
+    </div>
+  </header>
+
+  <button class="instructions-toggle" onclick="toggleInstructions()" id="instrBtn">
+    <span class="arrow">&#9654;</span> How to Add a New Report
+  </button>
+
+  <div class="instructions-panel" id="instrPanel">
+    <h3>Adding a Report</h3>
+    <ol>
+      <li>Generate your war report HTML file from the report tool (Pandoc output).</li>
+      <li>Place the file in the <code>reports/</code> folder, named by date: <code>YYYY-MM-DD.html</code></li>
+      <li>Open <code>reports.json</code> and add an entry to the array:
+        <br><code>{ "file": "YYYY-MM-DD.html", "date": "YYYY-MM-DD", "title": "Arise vs Opponent", "warId": 12345, "outcome": "Victory", "totalHits": 800, "respect": 3000, "earnings": "1.2 B" }</code>
+      </li>
+      <li>Commit and push &mdash; the site will rebuild automatically.</li>
+    </ol>
+  </div>
+
+  <div id="reports-container">
+    <div class="skeleton">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </div>
+
+  <footer>
+    Arise &mdash; War Archives
+  </footer>
+
+</div>
+
+<script>
+function toggleInstructions() {
+  var btn = document.getElementById('instrBtn');
+  var panel = document.getElementById('instrPanel');
+  btn.classList.toggle('open');
+  panel.classList.toggle('visible');
+}
+
+function renderReports(reports) {
+  var container = document.getElementById('reports-container');
+  var countEl = document.getElementById('report-count');
+
+  if (!reports || reports.length === 0) {
+    container.innerHTML =
+      '<div class="empty-state">' +
+        '<div class="icon">&#9744;</div>' +
+        '<div>No war reports filed yet.<br>Add your first report to the <code>reports/</code> folder.</div>' +
+      '</div>';
+    countEl.textContent = '0';
+    return;
+  }
+
+  // Sort by date descending (newest first)
+  reports.sort(function(a, b) {
+    return b.date.localeCompare(a.date);
+  });
+
+  countEl.textContent = reports.length;
+
+  var html = '<div class="report-list">';
+
+  reports.forEach(function(report, i) {
+    var outcomeClass = report.outcome && report.outcome.toLowerCase() === 'victory'
+      ? 'outcome-victory' : 'outcome-defeat';
+
+    html +=
+      '<a class="report-card" href="reports/' + report.file + '" style="animation-delay:' + (0.3 + i * 0.08) + 's">' +
+        '<div class="report-date">' + report.date + '</div>' +
+        '<div class="report-body">' +
+          '<div class="report-title">' + escapeHtml(report.title) +
+            (report.warId ? ' <span style="color:var(--text-muted);font-size:12px;font-weight:400">#' + report.warId + '</span>' : '') +
+          '</div>' +
+          '<div class="report-stats">' +
+            (report.outcome ? '<div><span class="stat-label">Result</span> <span class="' + outcomeClass + '">' + report.outcome + '</span></div>' : '') +
+            (report.totalHits ? '<div><span class="stat-label">Hits</span> ' + report.totalHits + '</div>' : '') +
+            (report.respect ? '<div><span class="stat-label">Respect</span> ' + report.respect.toLocaleString() + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="report-right">' +
+          (report.earnings ? '<div class="report-earnings">' + report.earnings + '</div>' : '') +
+          '<div class="report-arrow">&#8594;</div>' +
+        '</div>' +
+      '</a>';
+  });
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function escapeHtml(str) {
+  var div = document.createElement('div');
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+}
+
+// Fetch the manifest and render
+fetch('/reports.json')
+  .then(function(res) { return res.json(); })
+  .then(renderReports)
+  .catch(function() {
+    document.getElementById('reports-container').innerHTML =
+      '<div class="empty-state">' +
+        '<div class="icon">&#9888;</div>' +
+        '<div>Could not load report manifest.<br>Ensure <code>reports.json</code> exists in the site root.</div>' +
+      '</div>';
+  });
+</script>
+</body>
+</html>
